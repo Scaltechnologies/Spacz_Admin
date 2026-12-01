@@ -1,6 +1,9 @@
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, Ban, Building2, CheckCircle2, History, Info, Library, RotateCcw, Ticket, UserRound, XCircle } from 'lucide-react';
+import { ArrowLeft, Ban, Building2, CheckCircle2, History, Info, Library, RotateCcw, Ticket, UserRound, Wallet, XCircle } from 'lucide-react';
 import { useVendor } from './api';
+import { CommissionCard } from './CommissionCard';
+import { KycPanel } from './KycPanel';
+import { PayAtHallCard, VendorWallet } from './VendorMoney';
 import { AccountCard, VendorChecklist, VendorDates, VendorProfileGrid, VendorStepper, vendorName } from './components';
 import { useVendorModeration } from '@/features/approvals/moderation';
 import { useHalls } from '@/features/studyhalls/api';
@@ -123,7 +126,7 @@ export default function VendorDetailPage() {
   const p = vendor.profile;
   const acts = vendorActions[p.status] ?? [];
   const target = { vendorId: p.vendorId, name: name!, activeHalls: vendor.activeStudyHallCount, status: p.status };
-  const tab = url.getEnum('tab', ['overview', 'halls', 'bookings', 'audit'], 'overview')!;
+  const tab = url.getEnum('tab', ['overview', 'halls', 'bookings', 'wallet', 'audit'], 'overview')!;
   const reasonTone = p.status === 'REJECTED' || p.status === 'SUSPENDED' ? 'danger' : 'info';
 
   return (
@@ -195,6 +198,9 @@ export default function VendorDetailPage() {
           <TabsTrigger value="bookings">
             <Ticket className="size-4" /> Bookings
           </TabsTrigger>
+          <TabsTrigger value="wallet">
+            <Wallet className="size-4" /> Wallet
+          </TabsTrigger>
           <TabsTrigger value="audit">
             <History className="size-4" /> Audit history
           </TabsTrigger>
@@ -229,6 +235,11 @@ export default function VendorDetailPage() {
                   <AccountCard account={account} unavailable={!account} />
                 </CardContent>
               </Card>
+              <PayAtHallCard profile={p} label={name!} />
+              <CommissionCard target={{ kind: 'vendor', id: p.vendorId }} />
+            </div>
+            <div className="xl:col-span-3">
+              <KycPanel vendorId={p.vendorId} />
             </div>
           </div>
         </TabsContent>
@@ -237,6 +248,9 @@ export default function VendorDetailPage() {
         </TabsContent>
         <TabsContent value="bookings" className="mt-6">
           <VendorBookings vendorId={p.vendorId} />
+        </TabsContent>
+        <TabsContent value="wallet" className="mt-6">
+          <VendorWallet vendorId={p.vendorId} />
         </TabsContent>
         <TabsContent value="audit" className="mt-6">
           <Card className="p-5">

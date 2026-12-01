@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router';
-import { Activity as ActivityIcon, ArrowLeft, Ban, Building2, CalendarClock, GraduationCap, History, Library, RotateCcw, Ticket } from 'lucide-react';
+import { Activity as ActivityIcon, ArrowLeft, Ban, Building2, CalendarClock, GraduationCap, History, Library, Receipt, RotateCcw, Ticket } from 'lucide-react';
 import { useUser, useUserActivity } from './api';
+import { StudentPayments } from './StudentPayments';
 import { useAccountModeration } from '@/features/approvals/moderation';
 import { BookingsTable } from '@/features/bookings/BookingsTable';
 import { EntityAuditTimeline } from '@/features/audit/components';
@@ -189,7 +190,7 @@ export default function UserDetailPage() {
   const isVendor = account.role === 'VENDOR';
   const isStudent = account.role === 'USER';
   const acts = accountActions(account.role, account.status, account.id === me?.id);
-  const tabs = isStudent ? ['overview', 'exams', 'memberships', 'bookings', 'activity', 'audit'] : isVendor ? ['overview', 'vendor', 'audit'] : ['overview', 'audit'];
+  const tabs = isStudent ? ['overview', 'exams', 'memberships', 'bookings', 'payments', 'activity', 'audit'] : isVendor ? ['overview', 'vendor', 'audit'] : ['overview', 'audit'];
   const tab = url.getEnum('tab', tabs, 'overview')!;
 
   return (
@@ -273,6 +274,9 @@ export default function UserDetailPage() {
               <TabsTrigger value="bookings">
                 <Ticket className="size-4" /> Bookings
               </TabsTrigger>
+              <TabsTrigger value="payments">
+                <Receipt className="size-4" /> Payments
+              </TabsTrigger>
               <TabsTrigger value="activity">
                 <ActivityIcon className="size-4" /> Activity
               </TabsTrigger>
@@ -351,6 +355,11 @@ export default function UserDetailPage() {
             </TabsContent>
             <TabsContent value="bookings" className="mt-6">
               <BookingsTable fixed={{ userId: account.id }} hideUser urlPrefix="b" />
+            </TabsContent>
+            <TabsContent value="payments" className="mt-6">
+              <Card className="p-5">
+                <StudentPayments userId={account.id} />
+              </Card>
             </TabsContent>
             <TabsContent value="activity" className="mt-6">
               <Card className="p-5">

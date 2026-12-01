@@ -5,9 +5,9 @@ import { usePrefs, type AccentPref, type DensityPref, type ThemePref } from '@/l
 import { cn } from '@/lib/utils';
 
 const THEMES: { value: ThemePref; label: string; icon: typeof Sun; preview: string }[] = [
-  { value: 'light', label: 'Light', icon: Sun, preview: 'bg-[oklch(0.985_0.004_265)]' },
-  { value: 'dark', label: 'Dark', icon: Moon, preview: 'bg-[oklch(0.165_0.025_268)]' },
-  { value: 'system', label: 'System', icon: Monitor, preview: 'bg-gradient-to-r from-[oklch(0.985_0.004_265)] from-50% to-[oklch(0.165_0.025_268)] to-50%' },
+  { value: 'light', label: 'Light Mode', icon: Sun, preview: 'bg-[oklch(0.985_0.004_265)]' },
+  { value: 'dark', label: 'Dark Mode', icon: Moon, preview: 'bg-[oklch(0.165_0.025_268)]' },
+  { value: 'system', label: 'System Default', icon: Monitor, preview: 'bg-gradient-to-r from-[oklch(0.985_0.004_265)] from-50% to-[oklch(0.165_0.025_268)] to-50%' },
 ];
 
 const ACCENTS: { value: AccentPref; label: string; swatch: string }[] = [

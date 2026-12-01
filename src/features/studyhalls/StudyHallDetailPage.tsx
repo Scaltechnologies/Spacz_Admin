@@ -1,9 +1,12 @@
 import { Link, useParams } from 'react-router';
 import { Armchair, ArrowLeft, Ban, Building2, CheckCircle2, History, Images, Info, MapPin, RotateCcw, Ticket, XCircle } from 'lucide-react';
 import { useHall } from './api';
+import { HallLayoutView } from './HallLayoutView';
 import { HallOverviewSections, QualityHints, SeatingSection, hallAddress } from './components';
 import { useHallModeration } from '@/features/approvals/moderation';
 import { useVendor } from '@/features/vendors/api';
+import { CommissionCard } from '@/features/vendors/CommissionCard';
+import { KycPanel } from '@/features/vendors/KycPanel';
 import { BookingsTable } from '@/features/bookings/BookingsTable';
 import { EntityAuditTimeline } from '@/features/audit/components';
 import { useBreadcrumbLabel } from '@/layouts/breadcrumbs';
@@ -148,6 +151,11 @@ export default function StudyHallDetailPage() {
           <Card className="p-5">
             <HallOverviewSections hall={h} />
           </Card>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <CommissionCard target={{ kind: 'hall', id: h.id }} />
+            {/* KYC belongs to the hall's vendor; review it here or on the vendor page. */}
+            <KycPanel vendorId={h.vendorId} />
+          </div>
           <Card className="p-5">
             <SectionTitle>Timeline</SectionTitle>
             <InfoGrid
@@ -166,7 +174,10 @@ export default function StudyHallDetailPage() {
             <ImageGallery images={h.images} name={h.name} />
           </Card>
         </TabsContent>
-        <TabsContent value="seating" className="mt-6">
+        <TabsContent value="seating" className="mt-6 space-y-6">
+          <Card className="p-5">
+            <HallLayoutView hallId={h.id} />
+          </Card>
           <Card className="p-5">
             <SeatingSection hall={h} />
           </Card>

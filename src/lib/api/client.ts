@@ -133,7 +133,9 @@ async function send<T>(path: string, options: RequestOptions, allowRefresh: bool
   const { method = 'GET', query, body, signal, auth = true, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
 
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // FormData (file upload) is sent as multipart: the browser sets Content-Type with its boundary.
+  const isMultipart = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body !== undefined && !isMultipart) headers['Content-Type'] = 'application/json';
   const token = useSession.getState().accessToken;
   if (auth && token) headers.Authorization = `Bearer ${token}`;
 
@@ -154,7 +156,7 @@ async function send<T>(path: string, options: RequestOptions, allowRefresh: bool
     res = await fetch(`${API_BASE_URL}${path}${toSearchParams(query)}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isMultipart ? (body as FormData) : JSON.stringify(body),
       signal: controller.signal,
     });
   } catch (e) {
@@ -212,9 +214,27 @@ async function parseErrorBody(res: Response): Promise<ApiErrorBody> {
   };
 }
 
+/** A binary file (e.g. a KYC document) fetched with the admin token; refreshes the session once on 401. */
+async function requestBlob(path: string, allowRefresh = true): Promise<Blob> {
+  const token = useSession.getState().accessToken;
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw ApiError.network();
+  }
+  if (res.status === 401 && allowRefresh && (await refreshSession())) return requestBlob(path, false);
+  if (!res.ok) throw new ApiError(await parseErrorBody(res));
+  return res.blob();
+}
+
 export const api = {
   get: <T>(path: string, query?: Query, signal?: AbortSignal) => request<T>(path, { query, signal }),
   post: <T>(path: string, body?: unknown) => request<T>(path, { method: 'POST', body: body ?? {} }),
   put: <T>(path: string, body: unknown) => request<T>(path, { method: 'PUT', body }),
+  patch: <T>(path: string, body: unknown) => request<T>(path, { method: 'PATCH', body }),
   del: <T = void>(path: string) => request<T>(path, { method: 'DELETE' }),
+  /** Multipart upload (field names as given). Uploads get a longer timeout than JSON calls. */
+  blob: (path: string) => requestBlob(path),
+  upload: <T>(path: string, form: FormData) => request<T>(path, { method: 'POST', body: form, timeoutMs: 60_000 }),
 };

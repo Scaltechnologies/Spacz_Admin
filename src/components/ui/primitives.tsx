@@ -10,6 +10,7 @@ import {
 import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { initials } from '@/lib/format';
+import { mediaUrl } from '@/lib/media';
 
 export function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
   return (
@@ -154,7 +155,7 @@ export function Avatar({
   const label = name || '?';
   return (
     <AvatarPrimitive.Root className={cn('relative flex size-9 shrink-0 overflow-hidden', square ? 'rounded-xl' : 'rounded-full', className)}>
-      {src ? <AvatarPrimitive.Image src={src} alt="" loading="lazy" className="aspect-square size-full object-cover" /> : null}
+      {src ? <AvatarPrimitive.Image src={mediaUrl(src)} alt="" loading="lazy" className="aspect-square size-full object-cover" /> : null}
       <AvatarPrimitive.Fallback
         delayMs={src ? 400 : 0}
         className={cn('flex size-full items-center justify-center text-[0.8em] font-semibold', AVATAR_PALETTE[hash(label) % AVATAR_PALETTE.length])}

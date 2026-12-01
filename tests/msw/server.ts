@@ -21,6 +21,17 @@ export const handlers = [
   http.get(`${API}/api/auth/me`, () => HttpResponse.json(adminAccount)),
   http.get(`${API}/api/admin/audit-logs`, () => HttpResponse.json(page([auditLog(1)]))),
   http.post(`${API}/api/auth/logout`, () => new HttpResponse(null, { status: 204 })),
+  // Added with the payments / names / notifications screens; tests override as needed.
+  http.get(`${API}/api/admin/users/summaries`, () => HttpResponse.json([])),
+  http.get(`${API}/api/admin/bookings/:id/payments`, () => HttpResponse.json([])),
+  http.get(`${API}/api/admin/bookings/:id/history`, () => apiError(404, 'NOT_FOUND', 'No history')),
+  http.get(`${API}/api/notifications/inbox/unread-count`, () => HttpResponse.json({ unread: 0 })),
+  http.get(`${API}/api/admin/transactions/summary`, () =>
+    HttpResponse.json({ from: null, to: null, currency: 'INR', paymentCount: 0, collected: 0, refundCount: 0, refunded: 0, refundPending: 0, net: 0, collectedByMethod: {} }),
+  ),
+  http.get(`${API}/api/admin/transactions`, () => HttpResponse.json(page([]))),
+  http.get(`${API}/api/studyhalls/:id/layout`, () => HttpResponse.json({ studyHallId: 0, startDate: '2026-01-01', endDate: '2026-01-01', floors: [] })),
+  http.get(`${API}/api/bookings/:id`, () => apiError(404, 'NOT_FOUND', 'Booking not found')),
 ];
 
 export const server = setupServer(...handlers);

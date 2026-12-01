@@ -4,6 +4,7 @@ import type { HallImage, OperatingHours } from '@/lib/api/types';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { formatClock } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { mediaUrl } from '@/lib/media';
 
 export function sortImages(images: HallImage[] | null | undefined) {
   return [...(images ?? [])].sort((a, b) => Number(b.cover) - Number(a.cover) || a.displayOrder - b.displayOrder);
@@ -19,7 +20,7 @@ export function CoverImage({ src, alt, className }: { src: string | null | undef
       </div>
     );
   }
-  return <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className={cn('object-cover', className)} />;
+  return <img src={mediaUrl(src)} alt={alt} loading="lazy" onError={() => setFailed(true)} className={cn('object-cover', className)} />;
 }
 
 export function ImageGallery({ images, name }: { images: HallImage[] | null | undefined; name: string }) {
@@ -58,7 +59,7 @@ export function ImageGallery({ images, name }: { images: HallImage[] | null | un
           {current && (
             <>
               <div className="relative overflow-hidden rounded-xl bg-black">
-                <img src={current.url} alt={current.caption ?? name} className="mx-auto max-h-[70dvh] object-contain" />
+                <img src={mediaUrl(current.url)} alt={current.caption ?? name} className="mx-auto max-h-[70dvh] object-contain" />
                 {sorted.length > 1 && (
                   <>
                     <button

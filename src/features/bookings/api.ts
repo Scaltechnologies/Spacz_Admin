@@ -15,6 +15,12 @@ export interface BookingListParams {
   sort?: string;
 }
 
+/**
+ * The Bookings section re-reads the backend every 6 seconds (status, payment status, cancellations, new
+ * bookings). Filters, paging and the open booking live in the URL / query key, so a refresh never resets them.
+ */
+export const BOOKINGS_REFRESH_MS = 6000;
+
 /** BookingServiceImpl.SORTABLE */
 export const BOOKING_SORTABLE = ['createdAt', 'startDate', 'endDate', 'status', 'totalPrice'];
 
@@ -31,6 +37,7 @@ export function useBookings(p: BookingListParams, opts?: { enabled?: boolean }) 
     queryFn: ({ signal }) => bookingsApi.list(p, signal),
     placeholderData: keepPreviousData,
     enabled: opts?.enabled ?? true,
+    refetchInterval: BOOKINGS_REFRESH_MS,
   });
 }
 
@@ -38,7 +45,9 @@ export function useBooking(id: number | null, initial?: Booking) {
   return useQuery({
     queryKey: qk.bookings.detail(id ?? -1),
     queryFn: ({ signal }) => bookingsApi.get(id!, signal),
-    enabled: !!id && !initial,
+    // Starts from the list row, then keeps itself up to date while the booking is open.
+    enabled: !!id,
     initialData: initial,
+    refetchInterval: BOOKINGS_REFRESH_MS,
   });
 }

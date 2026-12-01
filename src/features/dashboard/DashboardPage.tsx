@@ -14,7 +14,9 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useDashboard } from './api';
+import { TodayRevenueCard } from './TodayRevenueCard';
 import { DonutChart, HorizontalBars, Legend, RadialGauge, type Slice } from './charts';
+import { RevenueSection } from './RevenueSection';
 import { useVendors } from '@/features/vendors/api';
 import { useHalls } from '@/features/studyhalls/api';
 import { useAuditLogs } from '@/features/audit/api';
@@ -322,6 +324,8 @@ export default function DashboardPage() {
         />
       )}
 
+      <TodayRevenueCard />
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <KpiCard
           icon={<Users />}
@@ -396,6 +400,8 @@ export default function DashboardPage() {
           ] : undefined}
         />
       </div>
+
+      <RevenueSection />
 
       <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-4">
         <Card>

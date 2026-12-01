@@ -5,6 +5,7 @@ import { Sidebar, SidebarNav } from './Sidebar';
 import { Breadcrumbs } from './breadcrumbs';
 import { CommandMenu } from './CommandMenu';
 import { UserMenu } from './UserMenu';
+import { NotificationBell } from './NotificationBell';
 import { Logo } from '@/components/shared/Logo';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/dialog';
@@ -19,9 +20,9 @@ function ThemeSwitcher() {
   const setTheme = usePrefs((s) => s.setTheme);
   const isDark = useIsDark();
   const options: { value: ThemePref; label: string; icon: typeof Sun }[] = [
-    { value: 'light', label: 'Light', icon: Sun },
-    { value: 'dark', label: 'Dark', icon: Moon },
-    { value: 'system', label: 'System', icon: Monitor },
+    { value: 'light', label: 'Light Mode', icon: Sun },
+    { value: 'dark', label: 'Dark Mode', icon: Moon },
+    { value: 'system', label: 'System Default', icon: Monitor },
   ];
   return (
     <DropdownMenu>
@@ -81,6 +82,8 @@ export function AdminLayout() {
     'g v': () => navigate('/vendors'),
     'g h': () => navigate('/studyhalls'),
     'g b': () => navigate('/bookings'),
+    'g t': () => navigate('/transactions'),
+    'g w': () => navigate('/withdrawals'),
     'g l': () => navigate('/audit-logs'),
     'g s': () => navigate('/settings/profile'),
   });
@@ -130,6 +133,7 @@ export function AdminLayout() {
           <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setCmdOpen(true)} aria-label="Search">
             <Search />
           </Button>
+          <NotificationBell />
           <ThemeSwitcher />
           <div className="lg:hidden">
             <UserMenu compact align="end" />

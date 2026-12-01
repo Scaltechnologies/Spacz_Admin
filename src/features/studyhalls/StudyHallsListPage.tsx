@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
-import { ChevronLeft, ChevronRight, Download, LayoutGrid, Library, List, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, LayoutGrid, Library, List, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { HALL_SORTABLE, hallsApi, useHalls } from './api';
 import { HallCard } from './HallCard';
@@ -246,6 +246,11 @@ export default function StudyHallsListPage() {
             />
             <Button variant="outline" onClick={exportCsv} disabled={!data?.content.length}>
               <Download /> Export page
+            </Button>
+            <Button asChild>
+              <Link to="/studyhalls/new">
+                <Plus /> Add study hall
+              </Link>
             </Button>
           </>
         }

@@ -34,4 +34,45 @@ export const qk = {
     all: ['audit'] as const,
     list: (p: object) => ['audit', 'list', p] as const,
   },
+  /** Student names, one cache entry per user ID (filled by batched lookups). */
+  userName: (id: number) => ['user-name', id] as const,
+  layout: (hallId: number, start: string, end: string) => ['halls', 'detail', hallId, 'layout', start, end] as const,
+  bookingMoney: {
+    payments: (bookingId: number) => ['bookings', 'detail', bookingId, 'payments'] as const,
+    history: (bookingId: number) => ['bookings', 'detail', bookingId, 'history'] as const,
+  },
+  transactions: {
+    all: ['transactions'] as const,
+    list: (p: object) => ['transactions', 'list', p] as const,
+    summary: (p: object) => ['transactions', 'summary', p] as const,
+    paymentAudit: (paymentId: number) => ['transactions', 'payment-audit', paymentId] as const,
+  },
+  withdrawals: {
+    all: ['withdrawals'] as const,
+    list: (p: object) => ['withdrawals', 'list', p] as const,
+    detail: (id: number) => ['withdrawals', 'detail', id] as const,
+  },
+  wallet: {
+    summary: (vendorId: number) => ['wallet', vendorId] as const,
+    entries: (vendorId: number, p: object) => ['wallet', vendorId, 'entries', p] as const,
+  },
+  offers: {
+    all: ['offers'] as const,
+    list: (p: object) => ['offers', 'list', p] as const,
+  },
+  updates: {
+    all: ['updates'] as const,
+    list: (p: object) => ['updates', 'list', p] as const,
+  },
+  notifications: {
+    sent: (p: object) => ['notifications', 'sent', p] as const,
+    pushStatus: ['notifications', 'push-status'] as const,
+    inbox: (p: object) => ['notifications', 'inbox', p] as const,
+    unread: ['notifications', 'unread'] as const,
+    all: ['notifications'] as const,
+  },
+  settings: {
+    paymentMode: ['settings', 'payment-mode'] as const,
+    gateway: (provider: string) => ['settings', 'gateway', provider] as const,
+  },
 };

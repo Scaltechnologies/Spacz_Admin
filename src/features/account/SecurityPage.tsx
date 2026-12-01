@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check, Eye, EyeOff, LogOut, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, Check, Eye, EyeOff, KeyRound, LogOut, ShieldCheck, Users, X } from 'lucide-react';
 import { useAuthAccount, useChangePassword } from './api';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import { toastError } from '@/lib/api/mutations';
 import { signOut } from '@/lib/auth/auth-service';
 import { passwordRules, passwordSchema, passwordStrength, type PasswordValues } from '@/lib/schemas';
 import { cn } from '@/lib/utils';
+import { formatDateTime } from '@/lib/format';
 
 function PasswordInput({ id, label, error, register, autoComplete }: { id: string; label: string; error?: string; register: ReturnType<ReturnType<typeof useForm<PasswordValues>>['register']>; autoComplete: string }) {
   const [show, setShow] = useState(false);
@@ -48,6 +49,15 @@ const STRENGTH = [
   { label: 'Fair', cls: 'bg-warning' },
   { label: 'Good', cls: 'bg-success' },
   { label: 'Strong', cls: 'bg-success' },
+];
+
+const DEFAULT_ADMIN_EMAIL = 'spacz@admin.com';
+
+const SECURITY_TIPS = [
+  { icon: KeyRound, title: 'Use a unique, long password', body: '12+ characters you don’t use anywhere else. A password manager makes this easy.' },
+  { icon: Users, title: 'One account per person', body: 'Never share admin logins: the audit log records who did what.' },
+  { icon: LogOut, title: 'Log out on shared computers', body: 'Your session survives a reload. Use “Log out” below when you leave.' },
+  { icon: ShieldCheck, title: 'Review the audit log', body: 'Check Audit Logs for approvals, payment-setting and payout changes you don’t recognise.' },
 ];
 
 export default function SecurityPage() {
@@ -89,8 +99,42 @@ export default function SecurityPage() {
     navigate('/login', { replace: true });
   };
 
+  const isDefaultAdmin = account.data?.email?.toLowerCase() === DEFAULT_ADMIN_EMAIL;
+
   return (
     <div className="space-y-6">
+      {isDefaultAdmin && (
+        <Callout tone="danger" icon={<AlertTriangle className="text-destructive" />} title="You are using the temporary default admin account">
+          Its password was set for first-time setup and may be known to others. Change it below now, then remove the default credentials from the server
+          configuration (<code>BOOTSTRAP_ADMIN_*</code>).
+        </Callout>
+      )}
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Keeping the console safe</CardTitle>
+            <CardDescription>This account can approve partners, change payment settings and see payout bank details.</CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <ul className="grid gap-3 text-sm sm:grid-cols-2">
+            {SECURITY_TIPS.map((t) => (
+              <li key={t.title} className="flex gap-3 rounded-xl border p-3">
+                <t.icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                <span>
+                  <span className="block font-medium">{t.title}</span>
+                  <span className="block text-xs text-muted-foreground">{t.body}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {account.data?.lastLoginAt && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Previous sign-in: {formatDateTime(account.data.lastLoginAt)}. If that wasn’t you, change your password and tell the other admins.
+            </p>
+          )}
+        </CardContent>
+      </Card>
       <Card>
         <form onSubmit={submit} noValidate>
           <CardHeader>

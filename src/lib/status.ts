@@ -39,6 +39,26 @@ const S: Record<string, StatusMeta> = {
   IN_PROGRESS: { label: 'In progress', tone: 'primary' },
   PAUSED: { label: 'Paused', tone: 'warning' },
   DROPPED: { label: 'Dropped', tone: 'danger' },
+  // payments
+  SUCCESS: { label: 'Success', tone: 'success' },
+  CREATED: { label: 'Created', tone: 'neutral' },
+  PROCESSING: { label: 'Processing', tone: 'primary', pulse: true },
+  AWAITING_VENDOR_CONFIRMATION: { label: 'Awaiting vendor', tone: 'warning', pulse: true },
+  FAILED: { label: 'Failed', tone: 'danger' },
+  REFUND_PENDING: { label: 'Refund pending', tone: 'orange', pulse: true },
+  REFUNDED: { label: 'Refunded', tone: 'violet' },
+  // withdrawals
+  PAID: { label: 'Paid', tone: 'success' },
+  // offers / updates
+  LIVE: { label: 'Live', tone: 'success' },
+  SCHEDULED: { label: 'Scheduled', tone: 'info' },
+  ENDED: { label: 'Ended', tone: 'neutral' },
+  PUBLISHED: { label: 'Published', tone: 'success' },
+  // push delivery
+  SENT: { label: 'Sent', tone: 'success' },
+  NOT_REQUESTED: { label: 'In-app only', tone: 'neutral' },
+  NO_DEVICES: { label: 'No devices', tone: 'neutral' },
+  MUTED: { label: 'Muted', tone: 'neutral' },
 };
 
 export function statusMeta(status: string | null | undefined): StatusMeta {
@@ -122,6 +142,22 @@ export const ADMIN_AUDIT_ACTIONS: AuditAction[] = [
   'PROGRAM_DEACTIVATED',
   'AMENITY_CREATED',
   'AMENITY_UPDATED',
+  'OFFER_CREATED',
+  'OFFER_UPDATED',
+  'OFFER_ACTIVATED',
+  'OFFER_DEACTIVATED',
+  'OFFER_ARCHIVED',
+  'PLATFORM_UPDATE_CREATED',
+  'PLATFORM_UPDATE_UPDATED',
+  'PLATFORM_UPDATE_PUBLISHED',
+  'PLATFORM_UPDATE_UNPUBLISHED',
+  'PLATFORM_UPDATE_ARCHIVED',
+  'PAYMENT_GATEWAY_CONFIG_UPDATED',
+  'PAYMENT_MODE_CHANGED',
+  'VENDOR_PAY_AT_HALL_UPDATED',
+  'WITHDRAWAL_PROCESSING',
+  'WITHDRAWAL_PAID',
+  'WITHDRAWAL_REJECTED',
 ];
 export const PLATFORM_AUDIT_ACTIONS: AuditAction[] = [
   'USER_REGISTERED',
@@ -134,8 +170,10 @@ export const PLATFORM_AUDIT_ACTIONS: AuditAction[] = [
 ];
 
 export function auditTone(action: string): Tone {
-  if (/APPROVED|ACTIVATED|CREATED/.test(action)) return 'success';
-  if (/REJECTED|SUSPENDED|DEACTIVATED|DELETED/.test(action)) return 'danger';
+  if (/DEACTIVATED|UNPUBLISHED/.test(action)) return 'danger';
+  if (/APPROVED|ACTIVATED|CREATED|PUBLISHED|PAID/.test(action)) return 'success';
+  if (/REJECTED|SUSPENDED|DELETED|ARCHIVED/.test(action)) return 'danger';
+  if (/PAYMENT|WITHDRAWAL_PROCESSING/.test(action)) return 'orange';
   if (/REGISTERED/.test(action)) return 'violet';
   if (/SUBMITTED/.test(action)) return 'warning';
   return 'info';

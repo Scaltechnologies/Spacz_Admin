@@ -1,5 +1,12 @@
 import {
+  BadgePercent,
+  BarChart3,
+  FileBarChart,
+  GalleryHorizontal,
+  BellRing,
   BookOpen,
+  HandCoins,
+  Megaphone,
   Building2,
   ClipboardCheck,
   CreditCard,
@@ -55,7 +62,29 @@ export const NAV: NavGroup[] = [
       { label: 'Vendors & Partners', to: '/vendors', icon: Building2, shortcut: 'G V', badge: (d) => d?.vendors?.pendingVendors ?? null },
       { label: 'Study Halls', to: '/studyhalls', icon: Library, shortcut: 'G H', badge: (d) => d?.studyHalls?.pendingApproval ?? null },
       { label: 'Bookings', to: '/bookings', icon: Ticket, shortcut: 'G B' },
-      { label: 'Transactions', to: '/transactions', icon: CreditCard },
+    ],
+  },
+  {
+    label: 'Insights',
+    items: [
+      { label: 'Analytics', to: '/insights/analytics', icon: BarChart3 },
+      { label: 'Reports', to: '/insights/reports', icon: FileBarChart },
+    ],
+  },
+  {
+    label: 'Money',
+    items: [
+      { label: 'Transactions', to: '/transactions', icon: CreditCard, shortcut: 'G T' },
+      { label: 'Withdrawals', to: '/withdrawals', icon: HandCoins, shortcut: 'G W' },
+    ],
+  },
+  {
+    label: 'Engagement',
+    items: [
+      { label: 'Offers', to: '/offers', icon: BadgePercent },
+      { label: 'Platform updates', to: '/updates', icon: Megaphone },
+      { label: 'Announcements', to: '/announcements', icon: BellRing },
+      { label: 'Banners', to: '/banners', icon: GalleryHorizontal },
     ],
   },
   {
@@ -82,6 +111,12 @@ export const ROUTE_LABELS: Record<string, string> = {
   studyhalls: 'Study Halls',
   bookings: 'Bookings',
   transactions: 'Transactions',
+  withdrawals: 'Withdrawals',
+  offers: 'Offers',
+  updates: 'Platform updates',
+  announcements: 'Announcements',
+  payments: 'Payments',
+  legal: 'Privacy & terms',
   catalog: 'Catalog',
   programs: 'Exams & Programs',
   amenities: 'Amenities',

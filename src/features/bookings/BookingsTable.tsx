@@ -5,6 +5,7 @@ import { Download, Ticket, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { BOOKING_SORTABLE, useBookings, type BookingListParams } from './api';
 import { BookingDrawer, HoldCountdown } from './BookingDrawer';
+import { StudentName, summaryName, useUserNames } from '@/features/users/names';
 import { DataTable, parseSort, serializeSort } from '@/components/data-table/DataTable';
 import { Segmented } from '@/components/data-table/toolbar';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -72,9 +73,10 @@ export function BookingsTable({
     size,
     sort: serializeSort(sort),
   };
-  const { data, isLoading, isFetching, error, refetch } = useBookings(params);
+  const { data, isLoading, isFetching, isPlaceholderData, error, refetch } = useBookings(params);
   const rows = data?.content;
   const openRow = rows?.find((r) => r.id === openId);
+  const { names } = useUserNames(hideUser ? [] : (rows ?? []).map((r) => r.userId));
 
   const columns = useMemo<ColumnDef<Booking, unknown>[]>(() => {
     const cols: ColumnDef<Booking, unknown>[] = [
@@ -95,11 +97,7 @@ export function BookingsTable({
         id: 'user',
         header: 'Student',
         meta: { label: 'Student' },
-        cell: ({ row }) => (
-          <Link to={`/users/${row.original.userId}`} onClick={(e) => e.stopPropagation()} className="font-mono text-[12.5px] hover:text-primary hover:underline">
-            #{row.original.userId}
-          </Link>
-        ),
+        cell: ({ row }) => <StudentName userId={row.original.userId} summary={names.get(row.original.userId)} />,
       });
     if (!hideHall)
       cols.push({
@@ -179,7 +177,7 @@ export function BookingsTable({
       },
     );
     return cols;
-  }, [hideUser, hideHall]);
+  }, [hideUser, hideHall, names]);
 
   const pageSummary = useMemo(() => {
     if (!rows?.length) return null;
@@ -197,6 +195,7 @@ export function BookingsTable({
       { header: 'Reference', value: (r) => r.bookingReference },
       { header: 'Booking ID', value: (r) => r.id },
       { header: 'User ID', value: (r) => r.userId },
+      { header: 'Student', value: (r) => summaryName(names.get(r.userId)) },
       { header: 'Study hall', value: (r) => r.studyHallName },
       { header: 'City', value: (r) => r.studyHallCity },
       { header: 'Seat', value: (r) => r.seatNumber },
@@ -225,7 +224,8 @@ export function BookingsTable({
         columns={columns}
         data={rows}
         loading={isLoading}
-        fetching={isFetching}
+        // dim only while a new filter / page loads, not on the silent 6-second refresh
+        fetching={isFetching && isPlaceholderData}
         error={error}
         onRetry={() => void refetch()}
         getRowId={(r) => String(r.id)}

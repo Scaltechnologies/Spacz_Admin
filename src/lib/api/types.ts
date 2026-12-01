@@ -69,9 +69,36 @@ export const AUDIT_ACTIONS = [
   'STUDY_HALL_UPDATED',
   'STUDY_HALL_SUBMITTED',
   'STUDY_HALL_DELETED',
+  'OFFER_CREATED',
+  'OFFER_UPDATED',
+  'OFFER_ACTIVATED',
+  'OFFER_DEACTIVATED',
+  'OFFER_ARCHIVED',
+  'PLATFORM_UPDATE_CREATED',
+  'PLATFORM_UPDATE_UPDATED',
+  'PLATFORM_UPDATE_PUBLISHED',
+  'PLATFORM_UPDATE_UNPUBLISHED',
+  'PLATFORM_UPDATE_ARCHIVED',
+  'PAYMENT_GATEWAY_CONFIG_UPDATED',
+  'PAYMENT_MODE_CHANGED',
+  'VENDOR_PAY_AT_HALL_UPDATED',
+  'WITHDRAWAL_PROCESSING',
+  'WITHDRAWAL_PAID',
+  'WITHDRAWAL_REJECTED',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
-export const AUDIT_ENTITY_TYPES = ['VENDOR', 'STUDY_HALL', 'USER_ACCOUNT', 'PROGRAM', 'AMENITY'] as const;
+export const AUDIT_ENTITY_TYPES = [
+  'VENDOR',
+  'STUDY_HALL',
+  'USER_ACCOUNT',
+  'PROGRAM',
+  'AMENITY',
+  'OFFER',
+  'PLATFORM_UPDATE',
+  'PAYMENT_GATEWAY_CONFIG',
+  'PLATFORM_SETTING',
+  'WITHDRAWAL',
+] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 export const ACTOR_ROLES = ['ADMIN', 'VENDOR', 'USER', 'SYSTEM'] as const;
 export type ActorRole = (typeof ACTOR_ROLES)[number];
@@ -221,6 +248,8 @@ export interface VendorProfile {
   approvedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Admin switch for Pay at Hall at this vendor's halls; absent on backends before 2026-11-24. */
+  payAtHallEnabled?: boolean | null;
 }
 
 export interface AdminVendor {
@@ -408,6 +437,14 @@ export interface Booking {
   cancelledAt: string | null;
   cancellationReason: string | null;
   createdAt: string;
+  /** Fields added with the payments module; absent on older backends. */
+  updatedAt?: string | null;
+  baseAmount?: number | null;
+  discountAmount?: number | null;
+  offerId?: number | null;
+  offerTitle?: string | null;
+  platformCharges?: number | null;
+  taxes?: number | null;
 }
 
 export interface Program {
@@ -450,4 +487,443 @@ export interface AuditLog {
   correlationId: string | null;
   sourceService: string | null;
   timestamp: string;
+}
+
+// ---------- student names (admin-service GET /api/admin/users/summaries) ----------
+export interface UserSummary {
+  userId: number;
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+  phone: string | null;
+  city: string | null;
+}
+
+// ---------- payments & ledger (studyhall-service via admin-service) ----------
+export type PaymentMethod = 'ONLINE' | 'PAY_AT_HALL';
+export const PAYMENT_METHODS: PaymentMethod[] = ['ONLINE', 'PAY_AT_HALL'];
+export type PaymentStatus =
+  | 'CREATED'
+  | 'PENDING'
+  | 'PROCESSING'
+  | 'AWAITING_VENDOR_CONFIRMATION'
+  | 'SUCCESS'
+  | 'FAILED'
+  | 'CANCELLED'
+  | 'EXPIRED'
+  | 'REFUND_PENDING'
+  | 'REFUNDED';
+export type TransactionType = 'PAYMENT' | 'REFUND';
+export type TransactionStatus = 'PENDING' | 'SUCCESS';
+export type PaymentMode = 'ONLINE_ONLY' | 'PAY_AT_HALL_ONLY' | 'BOTH';
+
+/** HistoryViews.TransactionView: one ledger row (money received or refunded). */
+export interface Transaction {
+  id: number;
+  transactionReference: string;
+  type: TransactionType;
+  status: TransactionStatus;
+  paymentId: number | null;
+  bookingId: number | null;
+  bookingReference: string | null;
+  userId: number | null;
+  vendorId: number | null;
+  studyHallId: number | null;
+  paymentMethod: PaymentMethod | null;
+  amount: number;
+  currency: string;
+  gatewayProvider: string | null;
+  gatewayOrderId: string | null;
+  gatewayPaymentId: string | null;
+  gatewayRefundId: string | null;
+  collectedByVendorId: number | null;
+  description: string | null;
+  occurredAt: string;
+  completedAt: string | null;
+}
+
+/** HistoryViews.TransactionSummary: net = collected - refunded - refundPending. */
+export interface TransactionSummary {
+  from: string | null;
+  to: string | null;
+  currency: string;
+  paymentCount: number;
+  collected: number;
+  refundCount: number;
+  refunded: number;
+  refundPending: number;
+  net: number;
+  collectedByMethod: Partial<Record<PaymentMethod, number>>;
+}
+
+export interface PaymentAttempt {
+  attemptNumber: number;
+  gatewayProvider: string | null;
+  gatewayOrderId: string | null;
+  gatewayPaymentId: string | null;
+  status: PaymentStatus;
+  failureCode: string | null;
+  failureReason: string | null;
+  signatureVerified: boolean | null;
+  createdAt: string;
+}
+
+/** PaymentAdminViews.PaymentView */
+export interface AdminPayment {
+  paymentId: number;
+  bookingId: number;
+  bookingReference: string | null;
+  userId: number;
+  vendorId: number | null;
+  paymentMethod: PaymentMethod;
+  status: PaymentStatus;
+  amount: number;
+  currency: string;
+  failureReason: string | null;
+  expiresAt: string | null;
+  gatewayRefundId: string | null;
+  refundedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  attempts: PaymentAttempt[] | null;
+}
+
+/** PaymentAdminViews.AuditEventView: never contains Pay-at-Hall tokens or codes. */
+export interface PaymentAuditEvent {
+  id: number;
+  paymentId: number;
+  actorType: string | null;
+  actorId: number | null;
+  action: string;
+  previousStatus: string | null;
+  newStatus: string | null;
+  metadata: string | null;
+  createdAt: string;
+}
+
+export interface BookingStatusChange {
+  fromStatus: BookingStatus | null;
+  toStatus: BookingStatus;
+  actorType: 'USER' | 'VENDOR' | 'ADMIN' | 'SYSTEM' | null;
+  actorId: number | null;
+  paymentId: number | null;
+  reason: string | null;
+  at: string;
+}
+
+export interface BookingPaymentSummary {
+  paymentId: number;
+  paymentMethod: PaymentMethod;
+  status: PaymentStatus;
+  amount: number;
+  currency: string;
+  failureReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** HistoryViews.BookingHistory: oldest first. */
+export interface BookingHistory {
+  bookingId: number;
+  bookingReference: string;
+  currentStatus: BookingStatus;
+  totalPrice: number;
+  statusHistory: BookingStatusChange[];
+  payments: BookingPaymentSummary[];
+  transactions: Transaction[];
+}
+
+/** PaymentGatewayDtos.ConfigResponse: secrets always masked. */
+export interface GatewayConfig {
+  id: number;
+  provider: string;
+  mode: string | null;
+  keyId: string | null;
+  keySecretMasked: string | null;
+  webhookSecretMasked: string | null;
+  webhookSecretConfigured: boolean;
+  active: boolean;
+  updatedBy: number | null;
+  updatedAt: string | null;
+}
+
+export interface GatewayConfigInput {
+  keyId: string;
+  /** Blank keeps the stored secret (required the first time). */
+  keySecret?: string;
+  webhookSecret?: string;
+  mode: 'TEST' | 'LIVE';
+  isActive: boolean;
+}
+
+// ---------- partner wallet & withdrawals ----------
+export type WithdrawalStatus = 'PENDING' | 'PROCESSING' | 'PAID' | 'REJECTED' | 'CANCELLED';
+export const WITHDRAWAL_STATUSES: WithdrawalStatus[] = ['PENDING', 'PROCESSING', 'PAID', 'REJECTED', 'CANCELLED'];
+export type PayoutMethod = 'UPI' | 'BANK_ACCOUNT';
+export type WalletEntryType = 'BOOKING_EARNING' | 'BOOKING_REFUND' | 'PAY_AT_HALL_FEE' | 'WITHDRAWAL' | 'WITHDRAWAL_REVERSAL';
+
+/** WalletResponses.AdminWithdrawalView: full payout details (unmasked account number). */
+export interface AdminWithdrawal {
+  id: number;
+  reference: string;
+  vendorId: number;
+  vendorBusinessName: string | null;
+  vendorPhone: string | null;
+  amount: number;
+  currency: string;
+  status: WithdrawalStatus;
+  payoutMethod: PayoutMethod;
+  upiId: string | null;
+  accountHolderName: string | null;
+  accountNumber: string | null;
+  ifscCode: string | null;
+  bankName: string | null;
+  vendorNote: string | null;
+  adminNote: string | null;
+  rejectionReason: string | null;
+  payoutReference: string | null;
+  processedByAdminId: number | null;
+  requestedAt: string;
+  processingAt: string | null;
+  paidAt: string | null;
+  rejectedAt: string | null;
+  cancelledAt: string | null;
+}
+
+/** WalletResponses.WithdrawalResponse (vendor view, masked), used inside the wallet summary. */
+export interface VendorWithdrawal {
+  id: number;
+  reference: string;
+  amount: number;
+  currency: string;
+  status: WithdrawalStatus;
+  payoutDisplayName: string | null;
+  requestedAt: string;
+}
+
+export interface WalletSummary {
+  currency: string;
+  availableBalance: number;
+  pendingBalance: number;
+  inWithdrawal: number;
+  totalEarned: number;
+  totalWithdrawn: number;
+  minWithdrawalAmount: number;
+  maxWithdrawalAmount: number;
+  settlementHoldHours: number;
+  canWithdraw: boolean;
+  withdrawBlockedReason: string | null;
+  openWithdrawal: VendorWithdrawal | null;
+}
+
+export interface WalletEntry {
+  id: number;
+  type: WalletEntryType;
+  /** Credit > 0, debit < 0. */
+  amount: number;
+  currency: string;
+  description: string | null;
+  bookingId: number | null;
+  bookingReference: string | null;
+  withdrawalId: number | null;
+  availableAt: string | null;
+  pending: boolean;
+  createdAt: string;
+}
+
+// ---------- offers & platform updates (admin-service) ----------
+export type DiscountType = 'PERCENTAGE' | 'FLAT';
+export type ApplicablePlan = 'ANY' | 'DAILY' | 'MONTHLY';
+
+export interface Offer {
+  id: number;
+  title: string;
+  description: string | null;
+  imageUrl: string | null;
+  discountType: DiscountType;
+  discountValue: number;
+  maxDiscount: number | null;
+  minBookingAmount: number | null;
+  applicablePlan: ApplicablePlan | null;
+  firstBookingOnly: boolean;
+  terms: string | null;
+  startAt: string;
+  endAt: string;
+  active: boolean;
+  /** Active and within startAt..endAt right now. */
+  live: boolean;
+  priority: number;
+  createdAt: string;
+  updatedAt: string;
+  /** Who the offer applies to; absent on older backends (= everyone). */
+  targetType?: OfferTargetType;
+  targetIds?: number[];
+}
+
+export type OfferTargetType = 'ALL_USERS' | 'STUDY_HALLS' | 'USERS' | 'VENDORS';
+
+export interface OfferInput {
+  title: string;
+  description?: string | null;
+  imageUrl?: string | null;
+  discountType: DiscountType;
+  discountValue: number;
+  maxDiscount?: number | null;
+  minBookingAmount?: number | null;
+  applicablePlan?: ApplicablePlan;
+  firstBookingOnly?: boolean;
+  terms?: string | null;
+  startAt: string;
+  endAt: string;
+  active?: boolean;
+  priority?: number;
+  targetType?: OfferTargetType;
+  targetIds?: number[];
+}
+
+export interface PlatformUpdate {
+  id: number;
+  title: string;
+  description: string;
+  published: boolean;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlatformUpdateInput {
+  title: string;
+  description: string;
+  /** null keeps the current publish state on update. */
+  published?: boolean | null;
+}
+
+// ---------- notifications (notification-service) ----------
+export type NotificationAudience = 'USER' | 'VENDOR' | 'ADMIN' | 'ALL';
+export const NOTIFICATION_CATEGORIES = [
+  'ANNOUNCEMENT',
+  'OFFER',
+  'ACCOUNT',
+  'APPROVAL',
+  'REQUEST',
+  'BOOKING',
+  'ENROLLMENT',
+  'UPLOAD',
+  'PAYOUT',
+  'ACTIVITY',
+  'REGISTRATION',
+  'ADMIN',
+  'SYSTEM',
+] as const;
+export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
+export type PushStatus = 'NOT_REQUESTED' | 'PENDING' | 'SENT' | 'FAILED' | 'NO_DEVICES' | 'MUTED';
+
+export interface AdminNotification {
+  id: number;
+  recipientUserId: number | null;
+  audience: NotificationAudience | null;
+  category: NotificationCategory;
+  type: string | null;
+  title: string;
+  body: string;
+  imageUrl: string | null;
+  data: Record<string, string> | null;
+  sourceService: string | null;
+  createdBy: number | null;
+  pushStatus: PushStatus | null;
+  pushSuccess: number;
+  pushFailure: number;
+  pushedAt: string | null;
+  createdAt: string;
+}
+
+export interface SendNotificationInput {
+  audience?: NotificationAudience;
+  userIds?: number[];
+  category?: NotificationCategory;
+  title: string;
+  body: string;
+  imageUrl?: string | null;
+  push?: boolean;
+  highPriority?: boolean;
+}
+
+export interface PushStatusInfo {
+  provider: string;
+  devices: Record<string, number>;
+}
+
+/** The signed-in admin's own inbox (GET /api/notifications/inbox). */
+export interface InboxNotification {
+  id: number;
+  category: string;
+  type: string | null;
+  title: string;
+  body: string;
+  imageUrl: string | null;
+  entityType: string | null;
+  entityId: number | null;
+  data: Record<string, string> | null;
+  broadcast: boolean;
+  read: boolean;
+  createdAt: string;
+}
+
+// ---------- hall layout (studyhall-service GET /api/studyhalls/{id}/layout) ----------
+export type LayoutCellType =
+  | 'EMPTY'
+  | 'SEAT'
+  | 'WALKWAY'
+  | 'ENTRANCE'
+  | 'EXIT'
+  | 'TABLE'
+  | 'WALL'
+  | 'PILLAR'
+  | 'RECEPTION'
+  | 'STAIRS'
+  | 'LIFT'
+  | 'RESTROOM'
+  | 'AC'
+  | 'OTHER';
+
+/** Fields are omitted (NON_NULL) when they do not apply to the cell type. */
+export interface LayoutCell {
+  row: number;
+  column: number;
+  type: LayoutCellType;
+  label?: string;
+  seatId?: number;
+  seatNumber?: string;
+  seatType?: SeatType;
+  status?: SeatStatus;
+  available?: boolean;
+  pricePerDay?: number;
+  pricePerMonth?: number;
+  direction?: string;
+  position?: string;
+}
+
+export interface BlockLayout {
+  id: number;
+  name: string;
+  displayOrder: number;
+  dailyPrice: number | null;
+  monthlyPrice: number | null;
+  layout: { layoutType: string; rows: number; columns: number; version: number; cells: LayoutCell[] } | null;
+}
+
+export interface FloorLayout {
+  id: number;
+  floorNumber: number;
+  name: string | null;
+  description: string | null;
+  displayOrder: number;
+  blocks: BlockLayout[];
+}
+
+export interface HallLayout {
+  studyHallId: number;
+  startDate: string;
+  endDate: string;
+  floors: FloorLayout[];
 }

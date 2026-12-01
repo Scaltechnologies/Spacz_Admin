@@ -3,7 +3,7 @@ import { api } from '@/lib/api/client';
 import { qk } from '@/lib/api/query-keys';
 import { invalidateAll, moderationInvalidation, toastError, toastSuccess } from '@/lib/api/mutations';
 import { isStaleStateError } from '@/lib/api/errors';
-import type { PageResponse, SeatMap, StudyHallDetail, StudyHallStatus, StudyHallSummary } from '@/lib/api/types';
+import type { HallLayout, PageResponse, SeatMap, StudyHallDetail, StudyHallStatus, StudyHallSummary } from '@/lib/api/types';
 import type { ModerationAction } from '@/lib/status';
 
 export interface HallListParams {
@@ -26,6 +26,9 @@ export const hallsApi = {
   /** Public for live halls; VendorAccess.viewableHall lets ADMIN (and the owner) read it in any status. */
   seats: (id: number, startDate: string, endDate: string, signal?: AbortSignal) =>
     api.get<SeatMap>(`/api/studyhalls/${id}/seats`, { startDate, endDate }, signal),
+  /** Floors → blocks → grid cells (seats, walkways, entrances …). ADMIN may view any status. */
+  layout: (id: number, startDate: string, endDate: string, signal?: AbortSignal) =>
+    api.get<HallLayout>(`/api/studyhalls/${id}/layout`, { startDate, endDate }, signal),
   moderate: (id: number, action: ModerationAction, reason?: string) =>
     api.post<StudyHallDetail>(`/api/admin/studyhalls/${id}/${action}`, reason ? { reason } : {}),
 };
@@ -51,6 +54,15 @@ export function useSeatMap(id: number, startDate: string, endDate: string, enabl
   return useQuery({
     queryKey: qk.halls.seats(id, startDate, endDate),
     queryFn: ({ signal }) => hallsApi.seats(id, startDate, endDate, signal),
+    enabled,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useHallLayout(id: number, startDate: string, endDate: string, enabled: boolean) {
+  return useQuery({
+    queryKey: qk.layout(id, startDate, endDate),
+    queryFn: ({ signal }) => hallsApi.layout(id, startDate, endDate, signal),
     enabled,
     placeholderData: keepPreviousData,
   });

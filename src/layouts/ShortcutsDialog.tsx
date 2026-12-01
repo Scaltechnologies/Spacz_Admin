@@ -19,6 +19,8 @@ const SHORTCUTS: { group: string; items: [string, string][] }[] = [
       ['G V', 'Vendors'],
       ['G H', 'Study halls'],
       ['G B', 'Bookings'],
+      ['G T', 'Transactions'],
+      ['G W', 'Withdrawals'],
       ['G L', 'Audit logs'],
       ['G S', 'Settings'],
     ],

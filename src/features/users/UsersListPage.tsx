@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Ban, Building2, Copy, Download, Eye, MoreHorizontal, RotateCcw, Users } from 'lucide-react';
 import { useUsers, usersApi, USER_SORTABLE } from './api';
+import { summaryName, useUserNames } from './names';
 import { useAccountModeration } from '@/features/approvals/moderation';
 import { DataTable, parseSort, serializeSort } from '@/components/data-table/DataTable';
 import { FilterSelect, SearchInput, Segmented } from '@/components/data-table/toolbar';
@@ -40,6 +41,7 @@ export default function UsersListPage() {
   const params = { search: search.applied || undefined, role, status, page: url.page, size: url.size, sort: serializeSort(sort) };
   const { data, isLoading, isFetching, error, refetch } = useUsers(params);
   const moderation = useAccountModeration();
+  const { names } = useUserNames((data?.content ?? []).filter((a) => a.role === 'USER').map((a) => a.id));
 
   const columns = useMemo<ColumnDef<Account, unknown>[]>(
     () => [
@@ -50,13 +52,16 @@ export default function UsersListPage() {
         enableHiding: false,
         cell: ({ row }) => {
           const a = row.original;
-          const primary = a.email ?? formatPhone(a.phone);
+          const name = summaryName(names.get(a.id));
+          const contact = a.email ?? formatPhone(a.phone);
+          const primary = name ?? contact;
+          const secondary = name ? [a.email, a.phone && formatPhone(a.phone)].filter(Boolean).join(' · ') : a.email && a.phone ? formatPhone(a.phone) : null;
           return (
             <div className="flex min-w-0 items-center gap-3">
-              <Avatar name={a.email ?? a.phone} className="size-8 text-xs" />
+              <Avatar name={name ?? a.email ?? a.phone} className="size-8 text-xs" />
               <div className="min-w-0">
                 <div className="truncate font-medium">{primary}</div>
-                {a.email && a.phone && <div className="truncate text-xs text-muted-foreground">{formatPhone(a.phone)}</div>}
+                {secondary && <div className="truncate text-xs text-muted-foreground">{secondary}</div>}
               </div>
             </div>
           );
@@ -132,13 +137,14 @@ export default function UsersListPage() {
         },
       },
     ],
-    [me?.id, moderation, navigate],
+    [me?.id, moderation, navigate, names],
   );
 
   const exportCsv = () => {
     const rows = data?.content ?? [];
     const csv = toCsv(rows, [
       { header: 'ID', value: (r) => r.id },
+      { header: 'Name', value: (r) => summaryName(names.get(r.id)) },
       { header: 'Email', value: (r) => r.email },
       { header: 'Phone', value: (r) => r.phone },
       { header: 'Role', value: (r) => r.role },

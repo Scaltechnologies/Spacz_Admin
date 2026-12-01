@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
-import { KeyRound, Palette, UserRound } from 'lucide-react';
+import { CreditCard, KeyRound, Palette, Scale, UserRound } from 'lucide-react';
 import { PageHeader } from '@/components/shared/layout-bits';
 import { cn } from '@/lib/utils';
 
@@ -7,12 +7,14 @@ const ITEMS = [
   { to: '/settings/profile', label: 'Profile', icon: UserRound, hint: 'Your admin details' },
   { to: '/settings/security', label: 'Security', icon: KeyRound, hint: 'Password & sessions' },
   { to: '/settings/appearance', label: 'Appearance', icon: Palette, hint: 'Theme & density' },
+  { to: '/settings/payments', label: 'Payments', icon: CreditCard, hint: 'Razorpay & payment mode' },
+  { to: '/settings/legal', label: 'Privacy & terms', icon: Scale, hint: 'Policies for the console' },
 ];
 
 export default function SettingsLayout() {
   return (
     <div>
-      <PageHeader title="Settings" description="Manage your administrator profile, security and console preferences." />
+      <PageHeader title="Settings" description="Manage your administrator profile, security, console preferences and platform payment settings." />
       <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
         <nav aria-label="Settings" className="scrollbar-thin flex gap-1 overflow-x-auto lg:flex-col">
           {ITEMS.map((i) => (

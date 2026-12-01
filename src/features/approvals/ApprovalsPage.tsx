@@ -16,6 +16,7 @@ import {
   SeatingSection,
   hallAddress,
 } from '@/features/studyhalls/components';
+import { HallLayoutView } from '@/features/studyhalls/HallLayoutView';
 import { EntityAuditTimeline } from '@/features/audit/components';
 import { useDashboard } from '@/features/dashboard/api';
 import { Card } from '@/components/ui/card';
@@ -343,6 +344,9 @@ function HallReview({ id, onAct }: { id: number; onAct: (a: 'approve' | 'reject'
         </SectionTitle>
         <BlockSummaryCards hall={h} />
         <div className="mt-5">
+          <HallLayoutView hallId={h.id} />
+        </div>
+        <div className="mt-6">
           <SeatingSection hall={h} compact />
         </div>
       </section>

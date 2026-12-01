@@ -105,7 +105,7 @@ describe('Amenities catalog', () => {
 });
 
 describe('Bookings', () => {
-  it('sends filters to the API, opens a read-only drawer, and keeps state in the URL', async () => {
+  it('sends filters to the API, opens the booking drawer, and keeps state in the URL', async () => {
     signInAsAdmin();
     const queries: URLSearchParams[] = [];
     server.use(
@@ -130,7 +130,9 @@ describe('Bookings', () => {
     await user.click(screen.getAllByText('SPZ-7Q4K2M')[0]);
     const drawer = await screen.findByRole('dialog');
     expect(within(drawer).getByText('₹5,000.00')).toBeInTheDocument();
-    expect(within(drawer).getByText(/read-only for administrators/i)).toBeInTheDocument();
+    expect(within(drawer).getByText(/no payment was started/i)).toBeInTheDocument();
+    // Confirmed bookings offer no manual-confirm override.
+    expect(within(drawer).queryByRole('button', { name: /confirm manually/i })).not.toBeInTheDocument();
     expect(within(drawer).queryByRole('button', { name: /cancel booking|refund/i })).not.toBeInTheDocument();
     expect(router.state.location.search).toContain('open=900');
   });
