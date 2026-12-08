@@ -12,6 +12,7 @@ import {
   CreditCard,
   GraduationCap,
   LayoutDashboard,
+  LayoutGrid,
   Library,
   Settings,
   ShieldCheck,
@@ -90,6 +91,7 @@ export const NAV: NavGroup[] = [
   {
     label: 'Catalog',
     items: [
+      { label: 'Space categories', to: '/catalog/categories', icon: LayoutGrid },
       { label: 'Exams & Programs', to: '/catalog/programs', icon: GraduationCap },
       { label: 'Amenities', to: '/catalog/amenities', icon: Sparkles },
     ],
@@ -119,6 +121,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   legal: 'Privacy & terms',
   catalog: 'Catalog',
   programs: 'Exams & Programs',
+  categories: 'Space categories',
   amenities: 'Amenities',
   'audit-logs': 'Audit Logs',
   settings: 'Settings',

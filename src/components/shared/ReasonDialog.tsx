@@ -13,6 +13,7 @@ export function ReasonDialog({
   confirmLabel = 'Reject',
   pending,
   onConfirm,
+  maxLength = 500,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -21,6 +22,8 @@ export function ReasonDialog({
   confirmLabel?: string;
   pending?: boolean;
   onConfirm: (reason: string) => void;
+  /** Must not exceed what the backend accepts for this reason. */
+  maxLength?: number;
 }) {
   const [reason, setReason] = useState('');
   const [touched, setTouched] = useState(false);
@@ -51,8 +54,8 @@ export function ReasonDialog({
             <Label htmlFor="reason-text">
               Reason <span className="text-destructive">*</span>
             </Label>
-            <Textarea id="reason-text" rows={4} maxLength={500} value={reason} aria-invalid={!!error} onChange={(e) => setReason(e.target.value)} />
-            <p className={error ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}>{error ?? `${reason.length} / 500`}</p>
+            <Textarea id="reason-text" rows={4} maxLength={maxLength} value={reason} aria-invalid={!!error} onChange={(e) => setReason(e.target.value)} />
+            <p className={error ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}>{error ?? `${reason.length} / ${maxLength}`}</p>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>

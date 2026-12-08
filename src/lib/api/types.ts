@@ -60,6 +60,10 @@ export const AUDIT_ACTIONS = [
   'PROGRAM_CREATED',
   'PROGRAM_UPDATED',
   'PROGRAM_DEACTIVATED',
+  'CATEGORY_CREATED',
+  'CATEGORY_UPDATED',
+  'CATEGORY_DELETED',
+  'CATEGORY_HALLS_UPDATED',
   'AMENITY_CREATED',
   'AMENITY_UPDATED',
   'USER_REGISTERED',
@@ -92,6 +96,7 @@ export const AUDIT_ENTITY_TYPES = [
   'STUDY_HALL',
   'USER_ACCOUNT',
   'PROGRAM',
+  'CATEGORY',
   'AMENITY',
   'OFFER',
   'PLATFORM_UPDATE',
@@ -199,6 +204,8 @@ export interface UserProfile {
   state: string | null;
   educationLevel: string | null;
   preferredCity: string | null;
+  /** Permanent public SPACZ ID (e.g. SPZ4K7Q2M9); a study hall adds the student as a tenant with it. */
+  spaczId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -250,6 +257,10 @@ export interface VendorProfile {
   updatedAt: string;
   /** Admin switch for Pay at Hall at this vendor's halls; absent on backends before 2026-11-24. */
   payAtHallEnabled?: boolean | null;
+  /** Public profile links shown on the vendor's halls in the student app (validated server-side). */
+  instagramUrl?: string | null;
+  linkedinUrl?: string | null;
+  websiteUrl?: string | null;
 }
 
 export interface AdminVendor {

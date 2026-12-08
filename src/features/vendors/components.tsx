@@ -66,6 +66,17 @@ export function VendorChecklist({ profile }: { profile: VendorProfile }) {
   );
 }
 
+/** Only http(s) links are rendered as anchors; anything else is shown as text. */
+function ExternalLink({ href }: { href: string | null | undefined }) {
+  if (!href) return null;
+  if (!/^https?:\/\//i.test(href)) return <span>{href}</span>;
+  return (
+    <a className="break-all text-primary hover:underline" href={href} target="_blank" rel="noopener noreferrer nofollow">
+      {href.replace(/^https?:\/\/(www\.)?/i, '')}
+    </a>
+  );
+}
+
 export function VendorProfileGrid({ profile }: { profile: VendorProfile }) {
   return (
     <InfoGrid
@@ -82,6 +93,9 @@ export function VendorProfileGrid({ profile }: { profile: VendorProfile }) {
         { label: 'GST number', value: profile.gstNumber, copy: profile.gstNumber, mono: true },
         { label: 'Vendor ID', value: `#${profile.vendorId}`, copy: profile.vendorId, mono: true },
         { label: 'Description', value: profile.description && <span className="whitespace-pre-line">{profile.description}</span>, span: 2 },
+        { label: 'Instagram', value: profile.instagramUrl && <ExternalLink href={profile.instagramUrl} /> },
+        { label: 'LinkedIn', value: profile.linkedinUrl && <ExternalLink href={profile.linkedinUrl} /> },
+        { label: 'Website', value: profile.websiteUrl && <ExternalLink href={profile.websiteUrl} />, span: 2 },
       ]}
     />
   );

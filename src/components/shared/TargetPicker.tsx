@@ -37,7 +37,10 @@ export function TargetPicker({
   onChange,
   disabled,
   id,
+  knownLabels,
 }: {
+  /** Names for IDs already picked before this picker mounted (otherwise shown as #id until searched). */
+  knownLabels?: Record<number, string>;
   kind: TargetKind;
   value: number[];
   onChange: (ids: number[]) => void;
@@ -74,8 +77,8 @@ export function TargetPicker({
         <div className="flex flex-wrap gap-1.5">
           {value.map((v) => (
             <span key={v} className="inline-flex items-center gap-1 rounded-full border bg-muted px-2.5 py-0.5 text-xs">
-              {labels[v]?.label ?? `#${v}`}
-              <button type="button" disabled={disabled} aria-label={`Remove ${labels[v]?.label ?? v}`} onClick={() => onChange(value.filter((x) => x !== v))}>
+              {labels[v]?.label ?? knownLabels?.[v] ?? `#${v}`}
+              <button type="button" disabled={disabled} aria-label={`Remove ${labels[v]?.label ?? knownLabels?.[v] ?? v}`} onClick={() => onChange(value.filter((x) => x !== v))}>
                 <X className="size-3" />
               </button>
             </span>

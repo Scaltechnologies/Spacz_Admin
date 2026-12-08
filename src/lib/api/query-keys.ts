@@ -30,6 +30,10 @@ export const qk = {
     list: (p: object) => ['programs', 'list', p] as const,
   },
   amenities: ['amenities'] as const,
+  categories: {
+    all: ['categories'] as const,
+    halls: (id: number) => ['categories', 'halls', id] as const,
+  },
   audit: {
     all: ['audit'] as const,
     list: (p: object) => ['audit', 'list', p] as const,

@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router';
 import { Activity as ActivityIcon, ArrowLeft, Ban, Building2, CalendarClock, GraduationCap, History, Library, Receipt, RotateCcw, Ticket } from 'lucide-react';
 import { useUser, useUserActivity } from './api';
+import { IdProofsPanel } from './IdProofsPanel';
 import { StudentPayments } from './StudentPayments';
 import { useAccountModeration } from '@/features/approvals/moderation';
 import { BookingsTable } from '@/features/bookings/BookingsTable';
@@ -214,6 +215,11 @@ export default function UserDetailPage() {
               <span className="inline-flex items-center gap-1 font-mono">
                 #{account.id} <CopyButton value={account.id} label="Copy account ID" />
               </span>
+              {profile?.spaczId && (
+                <span className="inline-flex items-center gap-1 font-mono" title="SPACZ ID — what study halls use to add this student">
+                  {profile.spaczId} <CopyButton value={profile.spaczId} label="Copy SPACZ ID" />
+                </span>
+              )}
               {account.email && (
                 <span className="inline-flex items-center gap-1">
                   {account.email} <CopyButton value={account.email} label="Copy email" />
@@ -312,6 +318,7 @@ export default function UserDetailPage() {
                     <InfoGrid
                       items={[
                         { label: 'Name', value: displayName(profile) },
+                        { label: 'SPACZ ID', value: profile.spaczId },
                         { label: 'Profile email', value: profile.email },
                         { label: 'Date of birth', value: formatDate(profile.dateOfBirth) },
                         { label: 'Education level', value: profile.educationLevel },
@@ -325,6 +332,11 @@ export default function UserDetailPage() {
                   )}
                 </CardContent>
               </Card>
+            )}
+            {isStudent && (
+              <div className="lg:col-span-2">
+                <IdProofsPanel userId={account.id} />
+              </div>
             )}
             {isVendor && vendor && (
               <Card>

@@ -17,6 +17,7 @@ const BookingsPage = lazy(() => import('@/features/bookings/BookingsPage'));
 const TransactionsPage = lazy(() => import('@/features/transactions/TransactionsPage'));
 const ProgramsPage = lazy(() => import('@/features/catalog/ProgramsPage'));
 const AmenitiesPage = lazy(() => import('@/features/catalog/AmenitiesPage'));
+const CategoriesPage = lazy(() => import('@/features/catalog/CategoriesPage'));
 const AuditLogPage = lazy(() => import('@/features/audit/AuditLogPage'));
 const SettingsLayout = lazy(() => import('@/features/account/SettingsLayout'));
 const ProfilePage = lazy(() => import('@/features/account/ProfilePage'));
@@ -70,6 +71,7 @@ export const routes = [
           { path: 'catalog', element: <Navigate to="/catalog/programs" replace /> },
           { path: 'catalog/programs', element: <ProgramsPage /> },
           { path: 'catalog/amenities', element: <AmenitiesPage /> },
+          { path: 'catalog/categories', element: <CategoriesPage /> },
           { path: 'audit-logs', element: <AuditLogPage /> },
           {
             path: 'settings',

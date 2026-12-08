@@ -159,6 +159,9 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
                   <Command.Item value="new exam program" onSelect={() => go('/catalog/programs?new=1')} className={itemCls}>
                     <CornerDownLeft /> New exam / program
                   </Command.Item>
+                  <Command.Item value="new space category" onSelect={() => go('/catalog/categories?new=1')} className={itemCls}>
+                    <CornerDownLeft /> New space category
+                  </Command.Item>
                   <Command.Item value="new amenity" onSelect={() => go('/catalog/amenities?new=1')} className={itemCls}>
                     <CornerDownLeft /> New amenity
                   </Command.Item>
