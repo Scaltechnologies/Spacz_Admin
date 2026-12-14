@@ -113,6 +113,29 @@ describe('Bookings', () => {
         queries.push(new URL(request.url).searchParams);
         return HttpResponse.json(page([booking], { totalElements: 45, totalPages: 3, last: false }));
       }),
+      http.get(`${API}/api/admin/bookings/:id/payments`, () =>
+        HttpResponse.json([
+          {
+            paymentId: 31,
+            bookingId: 900,
+            bookingReference: 'SPZ-7Q4K2M',
+            userId: 7,
+            vendorId: 3,
+            paymentMethod: 'ONLINE',
+            status: 'SUCCESS',
+            amount: 5000,
+            currency: 'INR',
+            failureReason: null,
+            expiresAt: null,
+            gatewayRefundId: null,
+            refundedAt: null,
+            createdAt: '2026-05-01T10:00:00Z',
+            updatedAt: '2026-05-01T10:01:00Z',
+            attempts: [],
+          },
+        ]),
+      ),
+      http.get(`${API}/api/admin/payments/:id/audit-events`, () => HttpResponse.json([])),
     );
     const { router } = renderRoute(<BookingsPage />, { path: '/bookings', route: '/bookings?status=CONFIRMED' });
     const user = userEvent.setup();
@@ -130,7 +153,8 @@ describe('Bookings', () => {
     await user.click(screen.getAllByText('SPZ-7Q4K2M')[0]);
     const drawer = await screen.findByRole('dialog');
     expect(within(drawer).getByText('₹5,000.00')).toBeInTheDocument();
-    expect(within(drawer).getByText(/read-only for administrators/i)).toBeInTheDocument();
+    expect(await within(drawer).findByText(/payment #31/i)).toBeInTheDocument();
+    expect(within(drawer).getByText('Success')).toBeInTheDocument();
     expect(within(drawer).queryByRole('button', { name: /cancel booking|refund/i })).not.toBeInTheDocument();
     expect(router.state.location.search).toContain('open=900');
   });

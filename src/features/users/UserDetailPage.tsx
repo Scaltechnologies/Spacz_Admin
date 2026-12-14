@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router';
-import { Activity as ActivityIcon, ArrowLeft, Ban, Building2, CalendarClock, GraduationCap, History, Library, RotateCcw, Ticket } from 'lucide-react';
+import { Activity as ActivityIcon, ArrowLeft, Ban, Building2, CalendarClock, GraduationCap, History, Library, RotateCcw, Ticket, Send } from 'lucide-react';
 import { useUser, useUserActivity } from './api';
 import { useAccountModeration } from '@/features/approvals/moderation';
 import { BookingsTable } from '@/features/bookings/BookingsTable';
@@ -232,6 +232,11 @@ export default function UserDetailPage() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button variant="outline" asChild>
+              <Link to={`/notifications/send?to=${account.id}`}>
+                <Send /> Notify
+              </Link>
+            </Button>
             {isVendor && (
               <Button variant="outline" asChild>
                 <Link to={`/vendors/${account.id}`}>

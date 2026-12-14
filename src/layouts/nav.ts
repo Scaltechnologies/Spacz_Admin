@@ -1,4 +1,6 @@
 import {
+  Banknote,
+  Bell,
   BookOpen,
   Building2,
   ClipboardCheck,
@@ -56,6 +58,7 @@ export const NAV: NavGroup[] = [
       { label: 'Study Halls', to: '/studyhalls', icon: Library, shortcut: 'G H', badge: (d) => d?.studyHalls?.pendingApproval ?? null },
       { label: 'Bookings', to: '/bookings', icon: Ticket, shortcut: 'G B' },
       { label: 'Transactions', to: '/transactions', icon: CreditCard },
+      { label: 'Notifications', to: '/notifications', icon: Bell, shortcut: 'G N' },
     ],
   },
   {
@@ -68,6 +71,7 @@ export const NAV: NavGroup[] = [
   {
     label: 'System',
     items: [
+      { label: 'Payments', to: '/payments', icon: Banknote },
       { label: 'Audit Logs', to: '/audit-logs', icon: ShieldCheck, shortcut: 'G L' },
       { label: 'Settings', to: '/settings/profile', icon: Settings },
     ],
@@ -85,6 +89,9 @@ export const ROUTE_LABELS: Record<string, string> = {
   catalog: 'Catalog',
   programs: 'Exams & Programs',
   amenities: 'Amenities',
+  payments: 'Payments',
+  notifications: 'Notifications',
+  send: 'Send',
   'audit-logs': 'Audit Logs',
   settings: 'Settings',
   profile: 'Profile',

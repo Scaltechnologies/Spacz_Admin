@@ -5,6 +5,7 @@ import { Sidebar, SidebarNav } from './Sidebar';
 import { Breadcrumbs } from './breadcrumbs';
 import { CommandMenu } from './CommandMenu';
 import { UserMenu } from './UserMenu';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { Logo } from '@/components/shared/Logo';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/dialog';
@@ -82,6 +83,7 @@ export function AdminLayout() {
     'g h': () => navigate('/studyhalls'),
     'g b': () => navigate('/bookings'),
     'g l': () => navigate('/audit-logs'),
+    'g n': () => navigate('/notifications'),
     'g s': () => navigate('/settings/profile'),
   });
 
@@ -130,6 +132,7 @@ export function AdminLayout() {
           <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setCmdOpen(true)} aria-label="Search">
             <Search />
           </Button>
+          <NotificationBell />
           <ThemeSwitcher />
           <div className="lg:hidden">
             <UserMenu compact align="end" />

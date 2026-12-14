@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
-import { CalendarCheck, CircleDollarSign, Clock, Info, Library, UserRound, XCircle } from 'lucide-react';
+import { CalendarCheck, CircleDollarSign, Clock, Library, UserRound, XCircle } from 'lucide-react';
 import { useBooking } from './api';
+import { BookingPaymentsSection } from '@/features/payments/BookingPaymentsSection';
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/primitives';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -118,9 +119,7 @@ export function BookingDrawer({ bookingId, initial, onClose }: { bookingId: numb
                 <Timeline items={timeline(b)} />
               </section>
 
-              <Callout tone="info" icon={<Info className="text-info" />}>
-                Bookings are read-only for administrators. The backend has no admin cancel, refund or payment endpoint yet.
-              </Callout>
+              <BookingPaymentsSection bookingId={b.id} />
             </>
           )}
         </SheetBody>
