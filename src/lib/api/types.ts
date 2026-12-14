@@ -62,6 +62,9 @@ export const AUDIT_ACTIONS = [
   'PROGRAM_DEACTIVATED',
   'AMENITY_CREATED',
   'AMENITY_UPDATED',
+  'PAYMENT_GATEWAY_CONFIG_UPDATED',
+  'PAYMENT_MODE_CHANGED',
+  'VENDOR_PAY_AT_HALL_UPDATED',
   'USER_REGISTERED',
   'VENDOR_REGISTERED',
   'VENDOR_SUBMITTED',
@@ -71,7 +74,7 @@ export const AUDIT_ACTIONS = [
   'STUDY_HALL_DELETED',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
-export const AUDIT_ENTITY_TYPES = ['VENDOR', 'STUDY_HALL', 'USER_ACCOUNT', 'PROGRAM', 'AMENITY'] as const;
+export const AUDIT_ENTITY_TYPES = ['VENDOR', 'STUDY_HALL', 'USER_ACCOUNT', 'PROGRAM', 'AMENITY', 'PAYMENT_GATEWAY_CONFIG', 'PLATFORM_SETTING'] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 export const ACTOR_ROLES = ['ADMIN', 'VENDOR', 'USER', 'SYSTEM'] as const;
 export type ActorRole = (typeof ACTOR_ROLES)[number];

@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, Ban, Building2, CheckCircle2, History, Info, Library, RotateCcw, Ticket, UserRound, XCircle } from 'lucide-react';
+import { ArrowLeft, Ban, Building2, CheckCircle2, History, Info, Library, RotateCcw, Ticket, UserRound, XCircle, Send } from 'lucide-react';
 import { useVendor } from './api';
 import { AccountCard, VendorChecklist, VendorDates, VendorProfileGrid, VendorStepper, vendorName } from './components';
 import { useVendorModeration } from '@/features/approvals/moderation';
@@ -7,6 +7,7 @@ import { useHalls } from '@/features/studyhalls/api';
 import { HallCard } from '@/features/studyhalls/HallCard';
 import { BookingsTable } from '@/features/bookings/BookingsTable';
 import { EntityAuditTimeline } from '@/features/audit/components';
+import { VendorPayAtHallCard } from '@/features/payments/VendorPayAtHallCard';
 import { useBreadcrumbLabel } from '@/layouts/breadcrumbs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -155,6 +156,11 @@ export default function VendorDetailPage() {
                 <UserRound /> Login account
               </Link>
             </Button>
+            <Button variant="outline" asChild>
+              <Link to={`/notifications/send?to=${p.vendorId}`}>
+                <Send /> Notify
+              </Link>
+            </Button>
             {acts.includes('reject') && (
               <Button variant="destructive-outline" onClick={() => moderation.start(target, 'reject')}>
                 <XCircle /> Reject
@@ -229,6 +235,7 @@ export default function VendorDetailPage() {
                   <AccountCard account={account} unavailable={!account} />
                 </CardContent>
               </Card>
+              <VendorPayAtHallCard vendorId={p.vendorId} vendorName={name!} />
             </div>
           </div>
         </TabsContent>

@@ -18,6 +18,9 @@ const TransactionsPage = lazy(() => import('@/features/transactions/Transactions
 const ProgramsPage = lazy(() => import('@/features/catalog/ProgramsPage'));
 const AmenitiesPage = lazy(() => import('@/features/catalog/AmenitiesPage'));
 const AuditLogPage = lazy(() => import('@/features/audit/AuditLogPage'));
+const PaymentSettingsPage = lazy(() => import('@/features/payments/PaymentSettingsPage'));
+const NotificationsPage = lazy(() => import('@/features/notifications/NotificationsPage'));
+const SendNotificationPage = lazy(() => import('@/features/notifications/SendNotificationPage'));
 const SettingsLayout = lazy(() => import('@/features/account/SettingsLayout'));
 const ProfilePage = lazy(() => import('@/features/account/ProfilePage'));
 const SecurityPage = lazy(() => import('@/features/account/SecurityPage'));
@@ -51,6 +54,9 @@ export const routes = [
           { path: 'catalog', element: <Navigate to="/catalog/programs" replace /> },
           { path: 'catalog/programs', element: <ProgramsPage /> },
           { path: 'catalog/amenities', element: <AmenitiesPage /> },
+          { path: 'payments', element: <PaymentSettingsPage /> },
+          { path: 'notifications', element: <NotificationsPage /> },
+          { path: 'notifications/send', element: <SendNotificationPage /> },
           { path: 'audit-logs', element: <AuditLogPage /> },
           {
             path: 'settings',

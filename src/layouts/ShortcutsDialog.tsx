@@ -20,6 +20,7 @@ const SHORTCUTS: { group: string; items: [string, string][] }[] = [
       ['G H', 'Study halls'],
       ['G B', 'Bookings'],
       ['G L', 'Audit logs'],
+      ['G N', 'Notifications'],
       ['G S', 'Settings'],
     ],
   },
