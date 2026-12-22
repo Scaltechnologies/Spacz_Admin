@@ -5,6 +5,7 @@ import {
   Building2,
   ClipboardCheck,
   CreditCard,
+  Flame,
   GraduationCap,
   LayoutDashboard,
   Library,
@@ -72,6 +73,7 @@ export const NAV: NavGroup[] = [
     label: 'System',
     items: [
       { label: 'Payments', to: '/payments', icon: Banknote },
+      { label: 'Firebase', to: '/firebase', icon: Flame },
       { label: 'Audit Logs', to: '/audit-logs', icon: ShieldCheck, shortcut: 'G L' },
       { label: 'Settings', to: '/settings/profile', icon: Settings },
     ],
@@ -90,6 +92,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   programs: 'Exams & Programs',
   amenities: 'Amenities',
   payments: 'Payments',
+  firebase: 'Firebase',
   notifications: 'Notifications',
   send: 'Send',
   'audit-logs': 'Audit Logs',

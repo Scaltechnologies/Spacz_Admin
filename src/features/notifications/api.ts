@@ -79,6 +79,10 @@ export interface SendNotificationInput {
 export interface PushStatusResponse {
   provider: 'FCM' | 'DISABLED' | string;
   devices: Record<string, number>;
+  /** Firebase project the pushes go through; absent when push is off. */
+  projectId?: string | null;
+  /** Where the key comes from: the admin panel, the server's environment fallback, or nowhere. */
+  credentialsSource?: 'ADMIN_PANEL' | 'ENVIRONMENT' | 'NONE' | string;
 }
 
 const BASE = '/api/notifications';
