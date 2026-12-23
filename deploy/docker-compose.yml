@@ -1,0 +1,31 @@
+# Production stack on the VPS. The pipeline copies this file and the Caddyfile to /opt/spacz-admin
+# and writes .env (IMAGE, TAG, DOMAIN, API_ORIGIN) next to them.
+services:
+  admin:
+    image: ${IMAGE:?IMAGE not set}:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      # Used by nginx.conf for the CSP connect-src.
+      API_ORIGIN: ${API_ORIGIN:-https://api.spacz.in}
+    expose:
+      - "80"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - admin
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN not set}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
