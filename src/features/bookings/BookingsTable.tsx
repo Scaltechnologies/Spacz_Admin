@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { Download, Ticket, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { BOOKING_SORTABLE, useBookings, type BookingListParams } from './api';
-import { BookingDrawer, HoldCountdown } from './BookingDrawer';
+import { BookingDrawer, HoldInfo } from './BookingDrawer';
 import { DataTable, parseSort, serializeSort } from '@/components/data-table/DataTable';
 import { Segmented } from '@/components/data-table/toolbar';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -165,7 +165,7 @@ export function BookingsTable({
             <StatusBadge status={row.original.status} />
             {row.original.status === 'PENDING' && row.original.holdExpiresAt && (
               <div>
-                <HoldCountdown until={row.original.holdExpiresAt} />
+                <HoldInfo booking={row.original} />
               </div>
             )}
           </div>
@@ -206,6 +206,8 @@ export function BookingsTable({
       { header: 'End', value: (r) => r.endDate },
       { header: 'Units', value: (r) => r.units },
       { header: 'Unit price (INR)', value: (r) => r.unitPrice },
+      { header: 'Coupon', value: (r) => r.couponCode ?? '' },
+      { header: 'Coupon discount (INR)', value: (r) => r.couponDiscount ?? '' },
       { header: 'Total (INR)', value: (r) => r.totalPrice },
       { header: 'Status', value: (r) => r.status },
       { header: 'Created (IST)', value: (r) => formatDateTime(r.createdAt) },

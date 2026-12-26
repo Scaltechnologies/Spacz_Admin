@@ -15,6 +15,8 @@ const StudyHallsListPage = lazy(() => import('@/features/studyhalls/StudyHallsLi
 const StudyHallDetailPage = lazy(() => import('@/features/studyhalls/StudyHallDetailPage'));
 const BookingsPage = lazy(() => import('@/features/bookings/BookingsPage'));
 const TransactionsPage = lazy(() => import('@/features/transactions/TransactionsPage'));
+const CouponsPage = lazy(() => import('@/features/coupons/CouponsPage'));
+const RefundsPage = lazy(() => import('@/features/refunds/RefundsPage'));
 const ProgramsPage = lazy(() => import('@/features/catalog/ProgramsPage'));
 const AmenitiesPage = lazy(() => import('@/features/catalog/AmenitiesPage'));
 const AuditLogPage = lazy(() => import('@/features/audit/AuditLogPage'));
@@ -52,6 +54,8 @@ export const routes = [
           { path: 'studyhalls/:id', element: <StudyHallDetailPage /> },
           { path: 'bookings', element: <BookingsPage /> },
           { path: 'transactions', element: <TransactionsPage /> },
+          { path: 'coupons', element: <CouponsPage /> },
+          { path: 'refunds', element: <RefundsPage /> },
           { path: 'catalog', element: <Navigate to="/catalog/programs" replace /> },
           { path: 'catalog/programs', element: <ProgramsPage /> },
           { path: 'catalog/amenities', element: <AmenitiesPage /> },

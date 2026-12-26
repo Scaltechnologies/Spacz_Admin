@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { CalendarCheck, CircleDollarSign, Clock, Library, UserRound, XCircle } from 'lucide-react';
 import { useBooking } from './api';
 import { BookingPaymentsSection } from '@/features/payments/BookingPaymentsSection';
+import { BookingRefundSection } from '@/features/refunds/BookingRefundSection';
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/primitives';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -26,9 +27,16 @@ export function HoldCountdown({ until }: { until: string }) {
   );
 }
 
+/** A seat being paid online waits for the payment's outcome, not for a timer. */
+export function HoldInfo({ booking: b }: { booking: Booking }) {
+  if (!b.holdExpiresAt) return null;
+  if (b.holdType === 'ONLINE_PAYMENT') return <span className="text-xs text-muted-foreground">Paying online</span>;
+  return <HoldCountdown until={b.holdExpiresAt} />;
+}
+
 function timeline(b: Booking): TimelineEntry[] {
   const items: TimelineEntry[] = [
-    { id: 'created', tone: 'warning', icon: <CalendarCheck />, title: 'Seat held', description: b.holdExpiresAt ? `Hold until ${formatDateTime(b.holdExpiresAt)}` : undefined, time: b.createdAt },
+    { id: 'created', tone: 'warning', icon: <CalendarCheck />, title: 'Seat held', description: b.holdExpiresAt && b.holdType !== 'ONLINE_PAYMENT' ? `Hold until ${formatDateTime(b.holdExpiresAt)}` : undefined, time: b.createdAt },
   ];
   if (b.confirmedAt) items.push({ id: 'confirmed', tone: 'success', icon: <CircleDollarSign />, title: 'Confirmed', time: b.confirmedAt });
   if (b.cancelledAt)
@@ -70,9 +78,14 @@ export function BookingDrawer({ bookingId, initial, onClose }: { bookingId: numb
                 <div className="mt-1 text-[13px] text-muted-foreground tabular">
                   {b.units} {b.plan === 'MONTHLY' ? (b.units === 1 ? 'month' : 'months') : b.units === 1 ? 'day' : 'days'} × {formatMoney(b.unitPrice)}
                 </div>
+                {b.couponCode && (
+                  <div className="mt-1 text-[13px] text-success tabular">
+                    Coupon <span className="font-mono font-medium">{b.couponCode}</span> saved {formatMoney(b.couponDiscount)}
+                  </div>
+                )}
                 {b.status === 'PENDING' && b.holdExpiresAt && (
                   <div className="mt-2">
-                    <HoldCountdown until={b.holdExpiresAt} />
+                    <HoldInfo booking={b} />
                   </div>
                 )}
               </div>
@@ -118,6 +131,8 @@ export function BookingDrawer({ bookingId, initial, onClose }: { bookingId: numb
                 <SectionTitle>Status timeline</SectionTitle>
                 <Timeline items={timeline(b)} />
               </section>
+
+              <BookingRefundSection booking={b} />
 
               <BookingPaymentsSection bookingId={b.id} />
             </>

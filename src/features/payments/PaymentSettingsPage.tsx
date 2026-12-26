@@ -25,7 +25,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { API_BASE_URL } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
 
-const WEBHOOK_EVENTS = ['payment.captured', 'payment.failed', 'order.paid'];
+const WEBHOOK_EVENTS = ['payment.captured', 'payment.failed', 'order.paid', 'refund.created', 'refund.processed', 'refund.failed'];
 
 export default function PaymentSettingsPage() {
   const mode = usePaymentMode();

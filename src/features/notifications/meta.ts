@@ -84,6 +84,8 @@ export function adminHref(n: Pick<InboxNotification, 'data' | 'entityType' | 'en
       return id ? `/vendors/${id}` : '/vendors';
     case 'admin-studyhall':
       return id ? `/studyhalls/${id}` : '/studyhalls';
+    case 'admin-refunds':
+      return id ? `/refunds?open=${id}` : '/refunds';
   }
   if (!n.entityId) return null;
   switch (n.entityType) {
@@ -97,6 +99,8 @@ export function adminHref(n: Pick<InboxNotification, 'data' | 'entityType' | 'en
       return `/users/${n.entityId}`;
     case 'BOOKING':
       return `/bookings?open=${n.entityId}`;
+    case 'REFUND':
+      return `/refunds?open=${n.entityId}`;
     default:
       return null;
   }

@@ -126,6 +126,16 @@ export const ADMIN_AUDIT_ACTIONS: AuditAction[] = [
   'PAYMENT_MODE_CHANGED',
   'FIREBASE_CONFIG_UPDATED',
   'VENDOR_PAY_AT_HALL_UPDATED',
+  'COUPON_CREATED',
+  'COUPON_UPDATED',
+  'COUPON_ACTIVATED',
+  'COUPON_DEACTIVATED',
+  'COUPON_ARCHIVED',
+  'REFUND_INITIATED',
+  'REFUND_APPROVED',
+  'REFUND_REJECTED',
+  'REFUND_RETRIED',
+  'REFUND_POLICY_UPDATED',
 ];
 export const PLATFORM_AUDIT_ACTIONS: AuditAction[] = [
   'USER_REGISTERED',
@@ -138,8 +148,8 @@ export const PLATFORM_AUDIT_ACTIONS: AuditAction[] = [
 ];
 
 export function auditTone(action: string): Tone {
+  if (/REJECTED|SUSPENDED|DEACTIVATED|DELETED|ARCHIVED/.test(action)) return 'danger';
   if (/APPROVED|ACTIVATED|CREATED/.test(action)) return 'success';
-  if (/REJECTED|SUSPENDED|DEACTIVATED|DELETED/.test(action)) return 'danger';
   if (/REGISTERED/.test(action)) return 'violet';
   if (/SUBMITTED/.test(action)) return 'warning';
   return 'info';

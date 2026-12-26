@@ -18,7 +18,7 @@ export interface BookingListParams {
 /** BookingServiceImpl.SORTABLE */
 export const BOOKING_SORTABLE = ['createdAt', 'startDate', 'endDate', 'status', 'totalPrice'];
 
-/** Admin bookings are read-only: the backend exposes no admin confirm/cancel/refund endpoints. */
+/** Bookings themselves are read-only for admins; refunds of cancelled ones live in features/refunds. */
 export const bookingsApi = {
   list: (p: BookingListParams, signal?: AbortSignal) => api.get<PageResponse<Booking>>('/api/admin/bookings', { ...p }, signal),
   /** studyhall-service allows ADMIN on GET /api/bookings/{id}. */

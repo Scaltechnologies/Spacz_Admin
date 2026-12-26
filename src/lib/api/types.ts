@@ -66,6 +66,16 @@ export const AUDIT_ACTIONS = [
   'PAYMENT_MODE_CHANGED',
   'FIREBASE_CONFIG_UPDATED',
   'VENDOR_PAY_AT_HALL_UPDATED',
+  'COUPON_CREATED',
+  'COUPON_UPDATED',
+  'COUPON_ACTIVATED',
+  'COUPON_DEACTIVATED',
+  'COUPON_ARCHIVED',
+  'REFUND_INITIATED',
+  'REFUND_APPROVED',
+  'REFUND_REJECTED',
+  'REFUND_RETRIED',
+  'REFUND_POLICY_UPDATED',
   'USER_REGISTERED',
   'VENDOR_REGISTERED',
   'VENDOR_SUBMITTED',
@@ -75,7 +85,7 @@ export const AUDIT_ACTIONS = [
   'STUDY_HALL_DELETED',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
-export const AUDIT_ENTITY_TYPES = ['VENDOR', 'STUDY_HALL', 'USER_ACCOUNT', 'PROGRAM', 'AMENITY', 'PAYMENT_GATEWAY_CONFIG', 'PLATFORM_SETTING'] as const;
+export const AUDIT_ENTITY_TYPES = ['VENDOR', 'STUDY_HALL', 'USER_ACCOUNT', 'PROGRAM', 'AMENITY', 'PAYMENT_GATEWAY_CONFIG', 'PLATFORM_SETTING', 'COUPON', 'REFUND'] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 export const ACTOR_ROLES = ['ADMIN', 'VENDOR', 'USER', 'SYSTEM'] as const;
 export type ActorRole = (typeof ACTOR_ROLES)[number];
@@ -405,7 +415,12 @@ export interface Booking {
   endDate: string;
   units: number;
   unitPrice: number;
+  /** What is paid, after every discount. */
   totalPrice: number;
+  couponCode?: string | null;
+  couponDiscount?: number | null;
+  /** ONLINE_PAYMENT holds have no countdown: the seat waits for the payment's outcome. */
+  holdType?: 'CHECKOUT' | 'ONLINE_PAYMENT' | 'PAY_AT_HALL' | null;
   status: BookingStatus;
   holdExpiresAt: string | null;
   confirmedAt: string | null;
